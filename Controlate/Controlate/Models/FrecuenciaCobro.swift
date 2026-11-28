@@ -23,4 +23,12 @@ extension FrecuenciaCobro {
         case .anual: "Anual"
         }
     }
+
+    var vecesAlAno: Int {
+        switch self {
+        case .semanal: 52
+        case .mensual: 12
+        case .anual: 1
+        }
+    }
 }

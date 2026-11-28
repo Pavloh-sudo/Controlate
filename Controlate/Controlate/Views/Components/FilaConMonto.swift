@@ -9,8 +9,9 @@ import SwiftUI
 
 struct FilaConMonto: View {
     let titulo: String
-    let detalle: String
+    var detalle: String? = nil
     let monto: String
+    var enPeligro = false
 
     @Environment(\.dynamicTypeSize) private var tamanoTexto
 
@@ -23,14 +24,18 @@ struct FilaConMonto: View {
         disposicion {
             VStack(alignment: .leading, spacing: Tema.Espacio.xs) {
                 Text(titulo)
-                Text(detalle)
-                    .font(.subheadline)
-                    .foregroundStyle(Tema.Paleta.tintaSuave)
+                    .foregroundStyle(Tema.Paleta.tinta)
+                if let detalle {
+                    Text(detalle)
+                        .font(.subheadline)
+                        .foregroundStyle(Tema.Paleta.tintaSuave)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(monto)
                 .font(.monto)
+                .foregroundStyle(enPeligro ? Tema.Paleta.peligro : Tema.Paleta.tinta)
         }
         .accessibilityElement(children: .combine)
     }
@@ -40,5 +45,6 @@ struct FilaConMonto: View {
     List {
         FilaConMonto(titulo: "Comida", detalle: "28 de noviembre", monto: "$250.00")
         FilaConMonto(titulo: "Sueldo", detalle: "28 de noviembre", monto: "+$9,500.00")
+        FilaConMonto(titulo: "Crédito", monto: "−$2,000.00", enPeligro: true)
     }
 }

@@ -9,8 +9,13 @@ import SwiftUI
 import SwiftData
 
 struct SuscripcionesView: View {
+    @Environment(\.modelContext) private var contexto
+
     @Query(sort: \Suscripcion.proximoCobro)
     private var todas: [Suscripcion]
+
+    @State private var agregando = false
+    @State private var editando: Suscripcion?
 
     private var suscripciones: [Suscripcion] {
         todas.filter { !$0.esCargoFijo }
@@ -24,11 +29,14 @@ struct SuscripcionesView: View {
         NavigationStack {
             Group {
                 if todas.isEmpty {
-                    ContentUnavailableView(
-                        "Aún no tienes suscripciones",
-                        systemImage: "calendar.badge.clock",
-                        description: Text("Registra tus suscripciones y cargos fijos, como la renta o la luz, y te avisamos antes de cada cobro.")
-                    )
+                    ContentUnavailableView {
+                        Label("Aún no tienes suscripciones", systemImage: "calendar.badge.clock")
+                    } description: {
+                        Text("Registra tus suscripciones y cargos fijos, como la renta o la luz, y te avisamos antes de cada cobro.")
+                    } actions: {
+                        Button("Agregar suscripción") { agregando = true }
+                            .buttonStyle(.principal)
+                    }
                 } else {
                     List {
                         if !suscripciones.isEmpty {
@@ -53,6 +61,17 @@ struct SuscripcionesView: View {
             .fondoDePantalla()
             .navigationTitle("Suscripciones")
             .subtitulo("¿Qué me cobran?")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Agregar suscripción", systemImage: "plus") { agregando = true }
+                }
+            }
+            .sheet(isPresented: $agregando) {
+                FormularioSuscripcionView()
+            }
+            .sheet(item: $editando) { suscripcion in
+                FormularioSuscripcionView(suscripcion: suscripcion)
+            }
         }
     }
 
@@ -62,11 +81,20 @@ struct SuscripcionesView: View {
         )
         let detalle = suscripcion.estado == .activa ? "Próximo cobro: \(fecha)" : suscripcion.estado.nombre
 
-        return FilaConMonto(
-            titulo: suscripcion.nombre,
-            detalle: detalle,
-            monto: suscripcion.monto.enMoneda(suscripcion.moneda)
-        )
+        return Button {
+            editando = suscripcion
+        } label: {
+            FilaConMonto(
+                titulo: suscripcion.nombre,
+                detalle: detalle,
+                monto: suscripcion.monto.enMoneda(suscripcion.moneda)
+            )
+        }
+        .swipeActions {
+            Button("Borrar", systemImage: "trash", role: .destructive) {
+                contexto.delete(suscripcion)
+            }
+        }
     }
 }
 

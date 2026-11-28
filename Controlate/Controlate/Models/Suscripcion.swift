@@ -55,6 +55,10 @@ extension Suscripcion {
         set { montoCentavos = newValue.enCentavos }
     }
 
+    var costoAnual: Decimal {
+        monto * Decimal(frecuencia.vecesAlAno)
+    }
+
     var moneda: Moneda {
         get { Moneda(rawValue: monedaValor) ?? .mxn }
         set { monedaValor = newValue.rawValue }

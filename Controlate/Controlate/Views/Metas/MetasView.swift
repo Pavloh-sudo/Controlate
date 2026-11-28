@@ -9,30 +9,49 @@ import SwiftUI
 import SwiftData
 
 struct MetasView: View {
+    @Environment(\.modelContext) private var contexto
+
     @Query(sort: \Meta.nombre)
     private var metas: [Meta]
+
+    @State private var agregando = false
+    @State private var editando: Meta?
+    @State private var porBorrar: Meta?
+    @State private var confirmandoBorrado = false
 
     var body: some View {
         NavigationStack {
             Group {
                 if metas.isEmpty {
-                    ContentUnavailableView(
-                        "Aún no tienes metas",
-                        systemImage: "flag",
-                        description: Text("Aparta dinero para algo que quieres o arma tu colchón para imprevistos.")
-                    )
+                    ContentUnavailableView {
+                        Label("Aún no tienes metas", systemImage: "flag")
+                    } description: {
+                        Text("Aparta dinero para algo que quieres o arma tu colchón para imprevistos.")
+                    } actions: {
+                        Button("Agregar meta") { agregando = true }
+                            .buttonStyle(.principal)
+                    }
                 } else {
                     List {
                         ForEach(metas) { meta in
-                            VStack(alignment: .leading, spacing: Tema.Espacio.s) {
-                                Text(meta.nombre)
-                                ProgressView(value: avance(de: meta))
-                                Text("\(meta.aportado.enMoneda()) de \(meta.objetivo.enMoneda())")
-                                    .font(.monto)
-                                    .foregroundStyle(Tema.Paleta.tintaSuave)
+                            Button {
+                                editando = meta
+                            } label: {
+                                VStack(alignment: .leading, spacing: Tema.Espacio.s) {
+                                    Text(meta.esColchon ? "\(meta.nombre) · colchón" : meta.nombre)
+                                        .foregroundStyle(Tema.Paleta.tinta)
+                                    ProgressView(value: avance(de: meta))
+                                    Text("\(meta.aportado.enMoneda()) de \(meta.objetivo.enMoneda())")
+                                        .font(.monto)
+                                        .foregroundStyle(Tema.Paleta.tintaSuave)
+                                }
+                                .padding(.vertical, Tema.Espacio.xs)
+                                .accessibilityElement(children: .combine)
                             }
-                            .padding(.vertical, Tema.Espacio.xs)
-                            .accessibilityElement(children: .combine)
+                            .swipeActions {
+                                Button("Borrar", systemImage: "trash") { pedirBorrar(meta) }
+                                    .tint(.red)
+                            }
                         }
                         .filaDeLista()
                     }
@@ -41,6 +60,30 @@ struct MetasView: View {
             .fondoDePantalla()
             .navigationTitle("Metas")
             .subtitulo("¿Para qué ahorro?")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Agregar meta", systemImage: "plus") { agregando = true }
+                }
+            }
+            .sheet(isPresented: $agregando) {
+                FormularioMetaView()
+            }
+            .sheet(item: $editando) { meta in
+                FormularioMetaView(meta: meta)
+            }
+            .confirmationDialog(
+                "¿Borrar esta meta?",
+                isPresented: $confirmandoBorrado,
+                titleVisibility: .visible,
+                presenting: porBorrar
+            ) { meta in
+                Button("Borrar meta", role: .destructive) {
+                    contexto.delete(meta)
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: { meta in
+                Text("Perderás el registro de los \(meta.aportado.enMoneda()) que llevas aportados a \(meta.nombre).")
+            }
         }
     }
 
@@ -48,6 +91,15 @@ struct MetasView: View {
     private func avance(de meta: Meta) -> Double {
         guard meta.objetivo > 0 else { return 0 }
         return NSDecimalNumber(decimal: min(meta.aportado / meta.objetivo, 1)).doubleValue
+    }
+
+    private func pedirBorrar(_ meta: Meta) {
+        if meta.aportado > 0 {
+            porBorrar = meta
+            confirmandoBorrado = true
+        } else {
+            contexto.delete(meta)
+        }
     }
 }
 

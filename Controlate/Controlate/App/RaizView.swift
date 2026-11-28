@@ -6,8 +6,13 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RaizView: View {
+    @Query private var perfiles: [Perfil]
+
+    @State private var mostrandoGuia = false
+
     var body: some View {
         TabView {
             Tab("Inicio", systemImage: "house") {
@@ -24,6 +29,15 @@ struct RaizView: View {
             }
             Tab("Metas", systemImage: "flag") {
                 MetasView()
+            }
+        }
+        // se decide al abrir; el resumen cierra la guía cuando el usuario toca "Empezar"
+        .onAppear {
+            mostrandoGuia = perfiles.first?.onboardingTerminado == false
+        }
+        .fullScreenCover(isPresented: $mostrandoGuia) {
+            if let perfil = perfiles.first {
+                OnboardingView(perfil: perfil)
             }
         }
     }

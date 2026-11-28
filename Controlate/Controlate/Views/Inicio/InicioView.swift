@@ -42,7 +42,7 @@ struct InicioView: View {
             }
             .fondoDePantalla()
             .navigationTitle("Inicio")
-            .navigationSubtitle("¿Cómo voy?")
+            .subtitulo("¿Cómo voy?")
         }
     }
 }

@@ -52,7 +52,7 @@ struct SuscripcionesView: View {
             }
             .fondoDePantalla()
             .navigationTitle("Suscripciones")
-            .navigationSubtitle("¿Qué me cobran?")
+            .subtitulo("¿Qué me cobran?")
         }
     }
 

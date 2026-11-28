@@ -40,7 +40,7 @@ struct MetasView: View {
             }
             .fondoDePantalla()
             .navigationTitle("Metas")
-            .navigationSubtitle("¿Para qué ahorro?")
+            .subtitulo("¿Para qué ahorro?")
         }
     }
 

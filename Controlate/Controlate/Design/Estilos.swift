@@ -59,6 +59,20 @@ extension View {
         listRowBackground(Tema.Paleta.superficie)
             .listRowSeparatorTint(Tema.Paleta.separador)
     }
+
+    // el subtítulo en la barra solo existe desde iOS 26
+    @ViewBuilder
+    func subtitulo(_ texto: String) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26, *) {
+            navigationSubtitle(texto)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
 }
 
 extension ButtonStyle where Self == BotonPrincipal {

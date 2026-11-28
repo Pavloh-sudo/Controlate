@@ -38,7 +38,7 @@ struct MovimientosView: View {
             }
             .fondoDePantalla()
             .navigationTitle("Movimientos")
-            .navigationSubtitle("¿En qué se fue?")
+            .subtitulo("¿En qué se fue?")
         }
     }
 

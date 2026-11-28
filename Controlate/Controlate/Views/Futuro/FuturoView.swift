@@ -44,7 +44,7 @@ struct FuturoView: View {
             }
             .fondoDePantalla()
             .navigationTitle("Futuro")
-            .navigationSubtitle("¿Qué viene?")
+            .subtitulo("¿Qué viene?")
         }
     }
 }

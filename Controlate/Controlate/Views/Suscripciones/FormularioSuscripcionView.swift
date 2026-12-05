@@ -35,7 +35,8 @@ struct FormularioSuscripcionView: View {
         _nombre = State(initialValue: suscripcion?.nombre ?? "")
         _textoMonto = State(initialValue: suscripcion.map { "\($0.monto)" } ?? "")
         _frecuencia = State(initialValue: suscripcion?.frecuencia ?? .mensual)
-        _proximoCobro = State(initialValue: suscripcion?.proximoCobro ?? .now)
+        // si la fecha guardada ya pasó, se muestra el siguiente cobro
+        _proximoCobro = State(initialValue: suscripcion?.siguienteCobro() ?? .now)
         _diasDeAviso = State(initialValue: suscripcion?.diasDeAviso ?? 3)
         _estado = State(initialValue: suscripcion?.estado ?? .activa)
         _cuenta = State(initialValue: suscripcion?.cuenta)

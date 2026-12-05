@@ -76,7 +76,7 @@ struct SuscripcionesView: View {
     }
 
     private func fila(de suscripcion: Suscripcion) -> some View {
-        let fecha = suscripcion.proximoCobro.formatted(
+        let fecha = suscripcion.siguienteCobro().formatted(
             .dateTime.day().month(.wide).locale(Locale(identifier: "es_MX"))
         )
         let detalle = suscripcion.estado == .activa ? "Próximo cobro: \(fecha)" : suscripcion.estado.nombre

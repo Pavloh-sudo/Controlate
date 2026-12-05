@@ -100,7 +100,6 @@ struct MovimientosView: View {
         withAnimation { borrado = copia }
     }
 
-    // se crea de nuevo con los mismos datos
     private func deshacer(_ copia: CopiaMovimiento) {
         contexto.insert(Movimiento(
             monto: copia.monto,

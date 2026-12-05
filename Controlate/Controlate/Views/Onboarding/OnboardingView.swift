@@ -110,7 +110,7 @@ struct OnboardingView: View {
                 return "Ponle un nombre, por ejemplo Débito"
             }
             if !textoSaldo.isEmpty && Decimal(textoDeMonto: textoSaldo) == nil {
-                return "Escribe el saldo solo con números, por ejemplo 1250.50"
+                return configuracion.tipoCuenta == .credito ? "Escribe lo que debes solo con números, por ejemplo 2000.00" : "Escribe el saldo solo con números, por ejemplo 1250.50"
             }
             return nil
         case 2:

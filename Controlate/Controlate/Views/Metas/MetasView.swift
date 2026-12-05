@@ -38,8 +38,13 @@ struct MetasView: View {
                                 editando = meta
                             } label: {
                                 VStack(alignment: .leading, spacing: Tema.Espacio.s) {
-                                    Text(meta.esColchon ? "\(meta.nombre) · colchón" : meta.nombre)
+                                    Text(meta.nombre)
                                         .foregroundStyle(Tema.Paleta.tinta)
+                                    if meta.esColchon {
+                                        Text("Para imprevistos")
+                                            .font(.subheadline)
+                                            .foregroundStyle(Tema.Paleta.tintaSuave)
+                                    }
                                     ProgressView(value: avance(de: meta))
                                     Text("\(meta.aportado.enMoneda()) de \(meta.objetivo.enMoneda())")
                                         .font(.monto)

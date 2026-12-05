@@ -29,42 +29,56 @@ struct FuturoView: View {
         let resumen = self.resumen
 
         NavigationStack {
-            List {
-                Section {
-                    SimuladorCompraView(resumen: resumen)
-                } header: {
-                    Text("¿Puedo comprarlo?")
-                } footer: {
-                    Text("A meses sin intereses solo cuenta la primera mensualidad.")
-                }
-                .filaDeLista()
-
-                Section {
-                    if resumen.cobrosPendientes.isEmpty {
-                        Text("No tienes cobros en estos días.")
-                            .foregroundStyle(Tema.Paleta.tintaSuave)
+            Group {
+                if cuentas.allSatisfy(\.archivada) {
+                    ContentUnavailableView {
+                        Label("Aún no tienes cuentas", systemImage: "chart.line.uptrend.xyaxis")
+                    } description: {
+                        Text("Agrega tu efectivo o tu tarjeta en Inicio para ver qué viene.")
                     }
-                    ForEach(resumen.cobrosPendientes) { cobro in
-                        FilaConMonto(
-                            titulo: cobro.nombre,
-                            detalle: cobro.fecha.diaYMes,
-                            monto: cobro.monto.enMoneda()
-                        )
-                    }
-                    FilaConMonto(
-                        titulo: "Saldo estimado",
-                        detalle: "Al \(resumen.fechaLimite.diaYMes), en efectivo y débito",
-                        monto: resumen.disponible.enMonedaConSigno,
-                        enPeligro: resumen.disponible < 0
-                    )
-                } header: {
-                    Text("Antes de tu próximo ingreso")
+                } else {
+                    lista(resumen)
                 }
-                .filaDeLista()
             }
             .fondoDePantalla()
             .navigationTitle("Futuro")
             .subtitulo("¿Qué viene?")
+        }
+    }
+
+    private func lista(_ resumen: ResumenFinanciero) -> some View {
+        List {
+            Section {
+                SimuladorCompraView(resumen: resumen)
+            } header: {
+                Text("¿Puedo comprarlo?")
+            } footer: {
+                Text("A meses sin intereses solo cuenta la primera mensualidad.")
+            }
+            .filaDeLista()
+
+            Section {
+                if resumen.cobrosPendientes.isEmpty {
+                    Text("No tienes cobros en estos días.")
+                        .foregroundStyle(Tema.Paleta.tintaSuave)
+                }
+                ForEach(resumen.cobrosPendientes) { cobro in
+                    FilaConMonto(
+                        titulo: cobro.nombre,
+                        detalle: cobro.fecha.diaYMes,
+                        monto: cobro.monto.enMoneda()
+                    )
+                }
+                FilaConMonto(
+                    titulo: "Saldo estimado",
+                    detalle: "Al \(resumen.fechaLimite.diaYMes), en efectivo y débito",
+                    monto: resumen.disponible.enMonedaConSigno,
+                    enPeligro: resumen.disponible < 0
+                )
+            } header: {
+                Text("Antes de tu próximo ingreso")
+            }
+            .filaDeLista()
         }
     }
 }

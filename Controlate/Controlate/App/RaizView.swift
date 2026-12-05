@@ -51,7 +51,6 @@ struct RaizView: View {
         .task(id: suscripciones.map(\.huellaDeAviso)) {
             await Notificaciones.programar(para: suscripciones)
         }
-        // y al regresar a la app
         .onChange(of: fase) {
             if fase == .active {
                 Task { await Notificaciones.programar(para: suscripciones) }

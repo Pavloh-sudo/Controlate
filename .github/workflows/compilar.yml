@@ -1,0 +1,40 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            xcode: Xcode_26
+          - runner: macos-15
+            xcode: Xcode_16
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Elegir Xcode
+        run: |
+          ruta=$(ls -d /Applications/${{ matrix.xcode }}*.app | sort -V | tail -1)
+          sudo xcode-select -s "$ruta"
+          xcodebuild -version
+
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild build \
+            -project Controlate/Controlate.xcodeproj \
+            -target Controlate \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee compilacion.log
+
+      - name: Advertencias
+        if: always()
+        run: |
+          grep -E "(warning|error):" compilacion.log | sort -u || echo "Sin advertencias"

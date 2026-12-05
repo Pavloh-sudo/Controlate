@@ -27,11 +27,13 @@ jobs:
 
       - name: Compilar para el simulador
         run: |
+          set -o pipefail
           xcodebuild build \
             -project Controlate/Controlate.xcodeproj \
             -target Controlate \
             -sdk iphonesimulator \
             -configuration Debug \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee compilacion.log
 
       - name: Advertencias

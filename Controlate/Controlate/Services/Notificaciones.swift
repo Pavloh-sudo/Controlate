@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 import UserNotifications
 
 @MainActor
@@ -31,14 +32,15 @@ enum Notificaciones {
     }
 
     private static func renovarAvisos(para suscripciones: [Suscripcion]) async {
+        guard !Task.isCancelled else { return }
         centro.removeAllPendingNotificationRequests()
-        let activas = suscripciones.filter { $0.estado == .activa }
-        guard !activas.isEmpty, await pedirPermiso(), !Task.isCancelled else { return }
+        guard suscripciones.contains(where: { !$0.isDeleted && $0.estado == .activa }),
+              await pedirPermiso(), !Task.isCancelled else { return }
 
         let ahora = Date.now
         let calendario = Calendar.current
         var avisos: [Recordatorio] = []
-        for suscripcion in activas {
+        for suscripcion in suscripciones where !suscripcion.isDeleted && suscripcion.estado == .activa {
             let dias = suscripcion.diasDeAviso
             let cobro = suscripcion.siguienteCobro(desde: ahora)
             if dias >= 0,

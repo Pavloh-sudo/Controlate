@@ -181,11 +181,14 @@ struct FormularioSuscripcionView: View {
         let fin = tienePrueba ? finPrueba : nil
 
         if let suscripcion {
+            // solo se guarda la fecha si el usuario la cambió, así se conserva el día de cobro
+            if proximoCobro != suscripcion.siguienteCobro() {
+                suscripcion.proximoCobro = proximoCobro
+            }
             suscripcion.esCargoFijo = esCargoFijo
             suscripcion.nombre = nombreLimpio
             suscripcion.monto = monto
             suscripcion.frecuencia = frecuencia
-            suscripcion.proximoCobro = proximoCobro
             suscripcion.diasDeAviso = diasDeAviso
             suscripcion.estado = estado
             suscripcion.cuenta = cuenta

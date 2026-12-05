@@ -24,7 +24,7 @@ final class Meta {
     ) {
         self.nombre = nombre
         objetivoCentavos = objetivo.enCentavos
-        aportadoCentavos = aportado.enCentavos
+        aportadoCentavos = max(.zero, aportado).enCentavos
         self.fechaLimite = fechaLimite
     }
 
@@ -47,7 +47,7 @@ extension Meta {
     }
 
     var aportado: Decimal {
-        get { Decimal(aportadoCentavos) / 100 }
-        set { aportadoCentavos = newValue.enCentavos }
+        get { Decimal(max(0, aportadoCentavos)) / 100 }
+        set { aportadoCentavos = max(.zero, newValue).enCentavos }
     }
 }

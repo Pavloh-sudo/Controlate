@@ -9,9 +9,13 @@ import Foundation
 
 extension Decimal {
     var enCentavos: Int {
+        NSDecimalNumber(decimal: redondeadoACentavos * 100).intValue
+    }
+
+    var redondeadoACentavos: Decimal {
         var monto = self
         var redondeado = Decimal.zero
         NSDecimalRound(&redondeado, &monto, 2, .plain)
-        return NSDecimalNumber(decimal: redondeado * 100).intValue
+        return redondeado
     }
 }

@@ -75,8 +75,9 @@ extension Suscripcion {
         let calendario = Calendar.current
         let inicioDeHoy = calendario.startOfDay(for: hoy)
         var fecha = calendario.startOfDay(for: proximoCobro)
+        let diaHabitual = calendario.component(.day, from: fecha)
         while fecha < inicioDeHoy {
-            guard let siguiente = frecuencia.fechaSiguiente(a: fecha, calendario: calendario),
+            guard let siguiente = frecuencia.fechaSiguiente(a: fecha, diaHabitual: diaHabitual, calendario: calendario),
                   siguiente > fecha else { break }
             fecha = calendario.startOfDay(for: siguiente)
         }

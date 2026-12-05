@@ -22,8 +22,9 @@ extension Decimal {
 
         let numero = #"\A[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)\z"#
         guard texto.range(of: numero, options: .regularExpression) != nil,
-              let monto = Decimal(string: texto, locale: Locale(identifier: "en_US_POSIX")),
-              monto >= Decimal(Int.min) / 100, monto <= Decimal(Int.max) / 100 else { return nil }
-        self = monto
+              let monto = Decimal(string: texto, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        let redondeado = monto.redondeadoACentavos
+        guard redondeado >= Decimal(Int.min) / 100, redondeado <= Decimal(Int.max) / 100 else { return nil }
+        self = redondeado
     }
 }

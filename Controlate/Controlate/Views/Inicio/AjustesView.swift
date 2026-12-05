@@ -36,6 +36,16 @@ struct AjustesView: View {
         }
     }
 
+    // si la fecha guardada ya pasó, se muestra el siguiente pago sin reescribirla
+    private var fechaDePago: Binding<Date> {
+        Binding {
+            let guardada = perfil.proximoIngreso ?? .now
+            return guardada < Calendar.current.startOfDay(for: .now) ? perfil.siguienteIngreso() ?? guardada : guardada
+        } set: {
+            perfil.proximoIngreso = $0
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -49,8 +59,8 @@ struct AjustesView: View {
                     // con ingreso variable Inicio cuenta hasta fin de mes, no hace falta fecha
                     if perfil.frecuenciaIngreso != .variable {
                         Toggle("Sé cuándo me pagan", isOn: $conoceFecha)
-                        if let fecha = Binding($perfil.proximoIngreso) {
-                            DatePicker("Próximo pago", selection: fecha, displayedComponents: .date)
+                        if perfil.proximoIngreso != nil {
+                            DatePicker("Próximo pago", selection: fechaDePago, displayedComponents: .date)
                         }
                     }
                 } header: {

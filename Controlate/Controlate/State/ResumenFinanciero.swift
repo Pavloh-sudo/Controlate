@@ -71,13 +71,17 @@ struct ResumenFinanciero {
          metas: [Meta], perfil: Perfil?, hoy: Date = .now) {
         let calendario = Calendar.current
         let inicioDeHoy = calendario.startOfDay(for: hoy)
+        let finDeCobros: Date
         if let siguienteIngreso = perfil?.siguienteIngreso(desde: inicioDeHoy) {
             fechaLimite = siguienteIngreso
+            finDeCobros = siguienteIngreso
         } else if let mes = calendario.dateInterval(of: .month, for: inicioDeHoy),
                   let ultimoDia = calendario.date(byAdding: .day, value: -1, to: mes.end) {
             fechaLimite = calendario.startOfDay(for: ultimoDia)
+            finDeCobros = mes.end
         } else {
             fechaLimite = inicioDeHoy
+            finDeCobros = inicioDeHoy
         }
 
         dineroActual = cuentas.reduce(Decimal.zero) { total, cuenta in
@@ -91,6 +95,7 @@ struct ResumenFinanciero {
 
         for suscripcion in activas {
             var fecha = suscripcion.siguienteCobro(desde: inicioDeHoy)
+            let diaHabitual = calendario.component(.day, from: suscripcion.proximoCobro)
             let diasParaCobro = calendario.dateComponents([.day], from: inicioDeHoy, to: fecha).day ?? 0
             if diasParaCobro >= 0, diasParaCobro <= suscripcion.diasDeAviso {
                 avisosDeCobro.append(Aviso(
@@ -109,10 +114,11 @@ struct ResumenFinanciero {
                 ))
             }
 
-            while fecha >= inicioDeHoy, fecha < fechaLimite {
+            while fecha >= inicioDeHoy, fecha < finDeCobros {
                 cobros.append(CobroPendiente(nombre: suscripcion.nombre, monto: suscripcion.monto, fecha: fecha))
-                guard let siguiente = suscripcion.frecuencia.fechaSiguiente(a: fecha, calendario: calendario),
-                      siguiente > fecha else { break }
+                guard let siguiente = suscripcion.frecuencia.fechaSiguiente(
+                    a: fecha, diaHabitual: diaHabitual, calendario: calendario
+                ), siguiente > fecha else { break }
                 fecha = calendario.startOfDay(for: siguiente)
             }
         }
@@ -120,7 +126,7 @@ struct ResumenFinanciero {
         cobrosPendientes = cobros.sorted { $0.fecha < $1.fecha }
         comprometido = cobrosPendientes.reduce(.zero) { $0 + $1.monto }
         disponible = dineroActual - comprometido
-        diasRestantes = max(1, calendario.dateComponents([.day], from: inicioDeHoy, to: fechaLimite).day ?? 1)
+        diasRestantes = max(1, calendario.dateComponents([.day], from: inicioDeHoy, to: finDeCobros).day ?? 1)
         disponiblePorDia = max(.zero, disponible) / Decimal(diasRestantes)
         estado = Self.calcularEstado(disponible: disponible, dineroActual: dineroActual)
 

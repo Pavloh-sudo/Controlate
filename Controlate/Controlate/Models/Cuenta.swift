@@ -27,7 +27,7 @@ final class Cuenta {
     init(nombre: String, tipo: TipoCuenta, saldoInicial: Decimal = .zero, archivada: Bool = false) {
         self.nombre = nombre
         tipoValor = tipo.rawValue
-        saldoInicialCentavos = saldoInicial.enCentavos
+        saldoInicialCentavos = (tipo == .credito ? -abs(saldoInicial) : saldoInicial).enCentavos
         self.archivada = archivada
     }
 }
@@ -39,20 +39,23 @@ extension Cuenta {
     }
 
     var saldoInicial: Decimal {
-        get { Decimal(saldoInicialCentavos) / 100 }
-        set { saldoInicialCentavos = newValue.enCentavos }
+        get {
+            let saldo = Decimal(saldoInicialCentavos) / 100
+            return tipo == .credito ? -abs(saldo) : saldo
+        }
+        set { saldoInicialCentavos = (tipo == .credito ? -abs(newValue) : newValue).enCentavos }
     }
 
     var saldoActual: Decimal {
-        let saldo = movimientos.reduce(saldoInicialCentavos) { saldo, movimiento in
+        let saldo = movimientos.reduce(saldoInicial) { saldo, movimiento in
             switch movimiento.tipo {
-            case .ingreso: saldo + movimiento.montoCentavos
-            case .gasto, .transferencia: saldo - movimiento.montoCentavos
+            case .ingreso: saldo + movimiento.monto
+            case .gasto, .transferencia: saldo - movimiento.monto
             }
         }
-        let entradas = transferenciasRecibidas.reduce(0) { total, movimiento in
-            movimiento.tipo == .transferencia ? total + movimiento.montoCentavos : total
+        let entradas = transferenciasRecibidas.reduce(Decimal.zero) { total, movimiento in
+            movimiento.tipo == .transferencia ? total + movimiento.monto : total
         }
-        return Decimal(saldo + entradas) / 100
+        return saldo + entradas
     }
 }

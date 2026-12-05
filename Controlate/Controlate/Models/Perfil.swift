@@ -32,26 +32,28 @@ extension Perfil {
     }
 
     var montoIngreso: Decimal {
-        get { Decimal(montoIngresoCentavos) / 100 }
-        set { montoIngresoCentavos = newValue.enCentavos }
+        get { Decimal(max(0, montoIngresoCentavos)) / 100 }
+        set { montoIngresoCentavos = max(.zero, newValue).enCentavos }
     }
 
     func siguienteIngreso(desde hoy: Date = .now) -> Date? {
         guard let proximoIngreso else { return nil }
-        let intervalo: DateComponents
+        let intervalo: (unidad: Calendar.Component, cantidad: Int)
         switch frecuenciaIngreso {
-        case .semanal: intervalo = DateComponents(day: 7)
-        case .quincenal: intervalo = DateComponents(day: 15)
-        case .mensual: intervalo = DateComponents(month: 1)
+        case .semanal: intervalo = (.day, 7)
+        case .quincenal: intervalo = (.day, 15)
+        case .mensual: intervalo = (.month, 1)
         case .variable: return nil
         }
 
         let calendario = Calendar.current
         let inicioDeHoy = calendario.startOfDay(for: hoy)
         var fecha = calendario.startOfDay(for: proximoIngreso)
+        let diaHabitual = calendario.component(.day, from: fecha)
         while fecha <= inicioDeHoy {
-            guard let siguiente = calendario.date(byAdding: intervalo, to: fecha),
-                  siguiente > fecha else { return nil }
+            guard let siguiente = calendario.fechaRecurrente(
+                sumando: intervalo.unidad, cantidad: intervalo.cantidad, a: fecha, diaHabitual: diaHabitual
+            ), siguiente > fecha else { return nil }
             fecha = calendario.startOfDay(for: siguiente)
         }
         return fecha

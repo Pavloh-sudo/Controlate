@@ -28,7 +28,7 @@ struct ResumenOnboardingView: View {
     private var listo: [String] {
         var lista: [String] = []
         if tieneCuenta {
-            lista.append("\(configuracion.nombreCuenta) con \(configuracion.saldoActual.enMoneda())")
+            lista.append("\(configuracion.nombreCuenta) con \(configuracion.saldoActual.enMonedaConSigno)")
         }
         if pasosCompletos >= 2 {
             let frecuencia = configuracion.frecuenciaIngreso.nombre.lowercased()

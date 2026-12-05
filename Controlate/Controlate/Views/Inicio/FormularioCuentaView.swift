@@ -23,7 +23,13 @@ struct FormularioCuentaView: View {
         self.cuenta = cuenta
         _nombre = State(initialValue: cuenta?.nombre ?? "")
         _tipo = State(initialValue: cuenta?.tipo ?? .debito)
-        _textoSaldo = State(initialValue: cuenta.map { "\($0.saldoInicial)" } ?? "")
+        // en crédito se captura lo que se debe, en positivo
+        if let cuenta {
+            let saldo = cuenta.tipo == .credito ? -cuenta.saldoInicial : cuenta.saldoInicial
+            _textoSaldo = State(initialValue: "\(saldo)")
+        } else {
+            _textoSaldo = State(initialValue: "")
+        }
     }
 
     private var problema: String? {
@@ -31,7 +37,7 @@ struct FormularioCuentaView: View {
             return "Ponle un nombre, por ejemplo Débito"
         }
         if !textoSaldo.isEmpty && Decimal(textoDeMonto: textoSaldo) == nil {
-            return "Escribe el saldo solo con números, por ejemplo 1250.50"
+            return tipo == .credito ? "Escribe lo que debes solo con números, por ejemplo 2000.00" : "Escribe el saldo solo con números, por ejemplo 1250.50"
         }
         return nil
     }
@@ -47,13 +53,13 @@ struct FormularioCuentaView: View {
                                 .tag(tipo)
                         }
                     }
-                    CampoMonto(titulo: "Saldo inicial", texto: $textoSaldo, obligatorio: false)
+                    CampoMonto(titulo: tipo == .credito ? "Lo que debes" : "Saldo inicial", texto: $textoSaldo, obligatorio: false)
                 } footer: {
                     if let problema {
                         Text(problema)
                             .foregroundStyle(Tema.Paleta.peligro)
                     } else {
-                        Text("Lo que tenía la cuenta cuando empezaste a registrarla.")
+                        Text(tipo == .credito ? "Lo que debías en la tarjeta cuando empezaste a registrarla. Se resta de tu total." : "Lo que tenía la cuenta cuando empezaste a registrarla.")
                     }
                 }
             }
@@ -75,7 +81,8 @@ struct FormularioCuentaView: View {
 
     private func guardar() {
         let nombreLimpio = nombre.trimmingCharacters(in: .whitespaces)
-        let saldo = Decimal(textoDeMonto: textoSaldo) ?? 0
+        let monto = Decimal(textoDeMonto: textoSaldo) ?? 0
+        let saldo = tipo == .credito ? -monto : monto
 
         if let cuenta {
             cuenta.nombre = nombreLimpio

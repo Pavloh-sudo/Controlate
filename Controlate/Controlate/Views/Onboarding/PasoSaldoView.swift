@@ -11,6 +11,10 @@ struct PasoSaldoView: View {
     @Binding var configuracion: ConfiguracionInicial
     @Binding var textoSaldo: String
 
+    private var esCredito: Bool {
+        configuracion.tipoCuenta == .credito
+    }
+
     var body: some View {
         Section {
             TextField("Nombre · obligatorio", text: $configuracion.nombreCuenta)
@@ -20,9 +24,9 @@ struct PasoSaldoView: View {
                         .tag(tipo)
                 }
             }
-            CampoMonto(titulo: "Saldo actual", texto: $textoSaldo, obligatorio: false)
+            CampoMonto(titulo: esCredito ? "Lo que debes" : "Saldo actual", texto: $textoSaldo, obligatorio: false)
         } footer: {
-            Text("Si hoy está en ceros, deja el saldo vacío.")
+            Text(esCredito ? "Lo que debes hoy en la tarjeta. Si no debes nada, déjalo vacío." : "Si hoy está en ceros, deja el saldo vacío.")
         }
     }
 }

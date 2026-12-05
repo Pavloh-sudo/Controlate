@@ -139,7 +139,9 @@ struct OnboardingView: View {
     // guarda solo lo de los pasos en los que se tocó "Siguiente"
     private func terminar() {
         configuracion.nombreCuenta = configuracion.nombreCuenta.trimmingCharacters(in: .whitespaces)
-        configuracion.saldoActual = Decimal(textoDeMonto: textoSaldo) ?? 0
+        // en crédito se capturó lo que se debe: se guarda en negativo
+        let saldo = Decimal(textoDeMonto: textoSaldo) ?? 0
+        configuracion.saldoActual = configuracion.tipoCuenta == .credito ? -saldo : saldo
         configuracion.montoIngreso = Decimal(textoDeMonto: textoIngreso)
         if configuracion.frecuenciaIngreso != .variable && configuracion.proximoIngreso == nil {
             configuracion.proximoIngreso = Calendar.current.startOfDay(for: .now)

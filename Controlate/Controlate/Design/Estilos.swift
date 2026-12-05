@@ -76,11 +76,11 @@ extension View {
 }
 
 extension ButtonStyle where Self == BotonPrincipal {
-    static var principal: BotonPrincipal { BotonPrincipal() }
+    @MainActor static var principal: BotonPrincipal { BotonPrincipal() }
 }
 
 extension ButtonStyle where Self == BotonSecundario {
-    static var secundario: BotonSecundario { BotonSecundario() }
+    @MainActor static var secundario: BotonSecundario { BotonSecundario() }
 }
 
 #Preview {

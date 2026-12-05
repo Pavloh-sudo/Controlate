@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 
 extension Decimal {
     init?(textoDeMonto: String) {
@@ -26,17 +25,5 @@ extension Decimal {
               let monto = Decimal(string: texto, locale: Locale(identifier: "en_US_POSIX")),
               monto >= Decimal(Int.min) / 100, monto <= Decimal(Int.max) / 100 else { return nil }
         self = monto
-    }
-}
-
-#Preview("Texto de monto") {
-    let ejemplos = ["1,250.50", "1250.5", "1250,5", " 80 ", "", "80 pesos"]
-
-    VStack(alignment: .leading) {
-        ForEach(ejemplos, id: \.self) { texto in
-            let monto = Decimal(textoDeMonto: texto)?.enMoneda() ?? "Inválido"
-            Text(verbatim: "«\(texto)» · \(monto)")
-                .monospacedDigit()
-        }
     }
 }

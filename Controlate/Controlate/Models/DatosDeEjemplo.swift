@@ -23,14 +23,27 @@ enum DatosDeEjemplo {
     }
 
     private static func insertarEjemplos(en contexto: ModelContext) throws {
-        let hoy = Date.now
-        let manana = Calendar.current.date(byAdding: .day, value: 1, to: hoy) ?? hoy
-        let proximaSemana = Calendar.current.date(byAdding: .day, value: 7, to: hoy) ?? hoy
+        let calendario = Calendar.current
+        let hoy = calendario.startOfDay(for: .now)
+        let manana = calendario.date(byAdding: .day, value: 1, to: hoy) ?? hoy
+        let enTresDias = calendario.date(byAdding: .day, value: 3, to: hoy) ?? hoy
+        let proximaSemana = calendario.date(byAdding: .day, value: 7, to: hoy) ?? hoy
+        let proximoIngreso = calendario.date(byAdding: .day, value: 10, to: hoy) ?? hoy
 
-        let efectivo = Cuenta(nombre: "Efectivo", tipo: .efectivo, saldoInicial: 1200)
-        let debito = Cuenta(nombre: "Débito", tipo: .debito, saldoInicial: 8500)
+        if let perfil = try contexto.fetch(FetchDescriptor<Perfil>()).first {
+            perfil.frecuenciaIngreso = .quincenal
+            perfil.montoIngreso = 6000
+            perfil.proximoIngreso = proximoIngreso
+            perfil.metaColchonMeses = 3
+            perfil.onboardingTerminado = true
+        }
+
+        let efectivo = Cuenta(nombre: "Efectivo", tipo: .efectivo, saldoInicial: 500)
+        let debito = Cuenta(nombre: "Débito", tipo: .debito)
         contexto.insert(efectivo)
         contexto.insert(debito)
+        contexto.insert(Cuenta(nombre: "Ahorro", tipo: .ahorro, saldoInicial: 3000))
+        contexto.insert(Cuenta(nombre: "Tarjeta", tipo: .credito, saldoInicial: -2000))
 
         let categorias = try contexto.fetch(FetchDescriptor<Categoria>())
         contexto.insert(Movimiento(
@@ -41,14 +54,21 @@ enum DatosDeEjemplo {
             categoria: categorias.first { $0.nombre == "Comida" }
         ))
         contexto.insert(Movimiento(
-            monto: 9500,
+            monto: 750,
+            tipo: .gasto,
+            fecha: hoy,
+            cuenta: debito,
+            categoria: categorias.first { $0.nombre == "Súper" }
+        ))
+        contexto.insert(Movimiento(
+            monto: 6000,
             tipo: .ingreso,
             fecha: hoy,
             cuenta: debito,
             categoria: categorias.first { $0.nombre == "Sueldo" }
         ))
         contexto.insert(Movimiento(
-            monto: 300,
+            monto: 250,
             tipo: .transferencia,
             fecha: hoy,
             cuenta: debito,
@@ -57,24 +77,41 @@ enum DatosDeEjemplo {
 
         contexto.insert(Suscripcion(
             nombre: "Música",
-            monto: Decimal(12990) / 100,
+            monto: 300,
             frecuencia: .mensual,
-            proximoCobro: proximaSemana,
+            proximoCobro: enTresDias,
             diasDeAviso: 3,
+            cuenta: debito
+        ))
+        contexto.insert(Suscripcion(
+            nombre: "Video",
+            monto: 200,
+            frecuencia: .mensual,
+            proximoCobro: manana,
+            diasDeAviso: 0,
             finPruebaGratis: manana,
             cuenta: debito
         ))
         contexto.insert(Suscripcion(
             nombre: "Renta",
-            monto: 5200,
+            monto: 3000,
             frecuencia: .mensual,
             proximoCobro: proximaSemana,
             diasDeAviso: 5,
             cuenta: debito,
             esCargoFijo: true
         ))
+        contexto.insert(Suscripcion(
+            nombre: "Gimnasio",
+            monto: 400,
+            frecuencia: .mensual,
+            proximoCobro: manana,
+            diasDeAviso: 3,
+            estado: .pausada,
+            cuenta: debito
+        ))
 
-        let colchon = Meta(nombre: "Colchón", objetivo: 20000, aportado: 4500)
+        let colchon = Meta(nombre: "Colchón", objetivo: 3000, aportado: 500)
         contexto.insert(colchon)
         contexto.insert(Meta(nombre: "Viaje", objetivo: 8000, aportado: 1800))
         colchon.marcarComoColchon()

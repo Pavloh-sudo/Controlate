@@ -11,7 +11,6 @@ struct CampoMonto: View {
     let titulo: String
     @Binding var texto: String
     var obligatorio = true
-    var simbolo = "$"
 
     var body: some View {
         VStack(alignment: .leading, spacing: Tema.Espacio.xs) {
@@ -21,7 +20,7 @@ struct CampoMonto: View {
                 .accessibilityHidden(true)
 
             HStack(spacing: Tema.Espacio.xs) {
-                Text(simbolo)
+                Text("$")
                     .foregroundStyle(Tema.Paleta.tintaSuave)
                     .accessibilityHidden(true)
                 TextField("250.00", text: $texto)

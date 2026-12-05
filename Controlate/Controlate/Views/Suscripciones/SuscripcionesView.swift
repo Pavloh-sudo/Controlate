@@ -87,7 +87,7 @@ struct SuscripcionesView: View {
             FilaConMonto(
                 titulo: suscripcion.nombre,
                 detalle: detalle,
-                monto: suscripcion.monto.enMoneda(suscripcion.moneda)
+                monto: suscripcion.monto.enMoneda()
             )
         }
         .swipeActions {

@@ -19,7 +19,6 @@ struct FormularioSuscripcionView: View {
     @State private var esCargoFijo: Bool
     @State private var nombre: String
     @State private var textoMonto: String
-    @State private var moneda: Moneda
     @State private var frecuencia: FrecuenciaCobro
     @State private var proximoCobro: Date
     @State private var diasDeAviso: Int
@@ -35,7 +34,6 @@ struct FormularioSuscripcionView: View {
         _esCargoFijo = State(initialValue: suscripcion?.esCargoFijo ?? false)
         _nombre = State(initialValue: suscripcion?.nombre ?? "")
         _textoMonto = State(initialValue: suscripcion.map { "\($0.monto)" } ?? "")
-        _moneda = State(initialValue: suscripcion?.moneda ?? .mxn)
         _frecuencia = State(initialValue: suscripcion?.frecuencia ?? .mensual)
         _proximoCobro = State(initialValue: suscripcion?.proximoCobro ?? .now)
         _diasDeAviso = State(initialValue: suscripcion?.diasDeAviso ?? 3)
@@ -94,19 +92,14 @@ struct FormularioSuscripcionView: View {
                 }
 
                 Section {
-                    CampoMonto(titulo: "Monto", texto: $textoMonto, simbolo: moneda == .eur ? "€" : "$")
-                    Picker("Moneda", selection: $moneda) {
-                        ForEach(Moneda.allCases) { moneda in
-                            Text(moneda.nombre).tag(moneda)
-                        }
-                    }
+                    CampoMonto(titulo: "Monto", texto: $textoMonto)
                     Picker("Se cobra", selection: $frecuencia) {
                         ForEach(FrecuenciaCobro.allCases) { frecuencia in
                             Text(frecuencia.nombre).tag(frecuencia)
                         }
                     }
                     if let monto, monto > 0 {
-                        Text("Al año: \((monto * Decimal(frecuencia.vecesAlAno)).enMoneda(moneda))")
+                        Text("Al año: \((monto * Decimal(frecuencia.vecesAlAno)).enMoneda())")
                             .font(.monto)
                             .foregroundStyle(Tema.Paleta.tintaSuave)
                     }
@@ -190,7 +183,6 @@ struct FormularioSuscripcionView: View {
             suscripcion.esCargoFijo = esCargoFijo
             suscripcion.nombre = nombreLimpio
             suscripcion.monto = monto
-            suscripcion.moneda = moneda
             suscripcion.frecuencia = frecuencia
             suscripcion.proximoCobro = proximoCobro
             suscripcion.diasDeAviso = diasDeAviso
@@ -202,7 +194,6 @@ struct FormularioSuscripcionView: View {
             contexto.insert(Suscripcion(
                 nombre: nombreLimpio,
                 monto: monto,
-                moneda: moneda,
                 frecuencia: frecuencia,
                 proximoCobro: proximoCobro,
                 diasDeAviso: diasDeAviso,

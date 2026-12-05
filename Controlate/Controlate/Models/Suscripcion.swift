@@ -12,7 +12,6 @@ import SwiftData
 final class Suscripcion {
     var nombre: String
     private(set) var montoCentavos: Int
-    private(set) var monedaValor: String
     private(set) var frecuenciaValor: String
     var proximoCobro: Date
     var diasDeAviso: Int
@@ -25,7 +24,6 @@ final class Suscripcion {
     init(
         nombre: String,
         monto: Decimal,
-        moneda: Moneda = .mxn,
         frecuencia: FrecuenciaCobro,
         proximoCobro: Date,
         diasDeAviso: Int,
@@ -37,7 +35,6 @@ final class Suscripcion {
     ) {
         self.nombre = nombre
         montoCentavos = monto.enCentavos
-        monedaValor = moneda.rawValue
         frecuenciaValor = frecuencia.rawValue
         self.proximoCobro = proximoCobro
         self.diasDeAviso = diasDeAviso
@@ -59,11 +56,6 @@ extension Suscripcion {
         monto * Decimal(frecuencia.vecesAlAno)
     }
 
-    var moneda: Moneda {
-        get { Moneda(rawValue: monedaValor) ?? .mxn }
-        set { monedaValor = newValue.rawValue }
-    }
-
     var frecuencia: FrecuenciaCobro {
         get { FrecuenciaCobro(rawValue: frecuenciaValor) ?? .mensual }
         set { frecuenciaValor = newValue.rawValue }
@@ -72,5 +64,22 @@ extension Suscripcion {
     var estado: EstadoSuscripcion {
         get { EstadoSuscripcion(rawValue: estadoValor) ?? .activa }
         set { estadoValor = newValue.rawValue }
+    }
+
+    var huellaDeAviso: String {
+        let fin = finPruebaGratis.map { String($0.timeIntervalSinceReferenceDate) } ?? ""
+        return "\(nombre)|\(montoCentavos)|\(estadoValor)|\(frecuenciaValor)|\(proximoCobro.timeIntervalSinceReferenceDate)|\(diasDeAviso)|\(fin)"
+    }
+
+    func siguienteCobro(desde hoy: Date = .now) -> Date {
+        let calendario = Calendar.current
+        let inicioDeHoy = calendario.startOfDay(for: hoy)
+        var fecha = calendario.startOfDay(for: proximoCobro)
+        while fecha < inicioDeHoy {
+            guard let siguiente = frecuencia.fechaSiguiente(a: fecha, calendario: calendario),
+                  siguiente > fecha else { break }
+            fecha = calendario.startOfDay(for: siguiente)
+        }
+        return fecha
     }
 }

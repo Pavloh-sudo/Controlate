@@ -31,4 +31,12 @@ extension FrecuenciaCobro {
         case .anual: 1
         }
     }
+
+    func fechaSiguiente(a fecha: Date, calendario: Calendar) -> Date? {
+        switch self {
+        case .semanal: calendario.date(byAdding: .day, value: 7, to: fecha)
+        case .mensual: calendario.date(byAdding: .month, value: 1, to: fecha)
+        case .anual: calendario.date(byAdding: .year, value: 1, to: fecha)
+        }
+    }
 }

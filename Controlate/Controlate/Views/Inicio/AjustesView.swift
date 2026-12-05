@@ -18,14 +18,12 @@ struct AjustesView: View {
     @Query private var suscripciones: [Suscripcion]
 
     @State private var textoMonto: String
-    @State private var conoceFecha: Bool
     @State private var avisosActivos: Bool?
     @State private var viendoGuia = false
 
     init(perfil: Perfil) {
         _perfil = Bindable(perfil)
         _textoMonto = State(initialValue: perfil.montoIngreso > 0 ? "\(perfil.montoIngreso)" : "")
-        _conoceFecha = State(initialValue: perfil.proximoIngreso != nil)
     }
 
     private var textoMeses: String {
@@ -46,6 +44,14 @@ struct AjustesView: View {
         }
     }
 
+    private var conoceFecha: Binding<Bool> {
+        Binding {
+            perfil.proximoIngreso != nil
+        } set: {
+            perfil.proximoIngreso = $0 ? Calendar.current.startOfDay(for: .now) : nil
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -58,7 +64,7 @@ struct AjustesView: View {
                     CampoMonto(titulo: "Monto habitual", texto: $textoMonto, obligatorio: false)
                     // con ingreso variable Inicio cuenta hasta fin de mes, no hace falta fecha
                     if perfil.frecuenciaIngreso != .variable {
-                        Toggle("Sé cuándo me pagan", isOn: $conoceFecha)
+                        Toggle("Sé cuándo me pagan", isOn: conoceFecha)
                         if perfil.proximoIngreso != nil {
                             DatePicker("Próximo pago", selection: fechaDePago, displayedComponents: .date)
                         }
@@ -135,9 +141,6 @@ struct AjustesView: View {
             }
             .sheet(isPresented: $viendoGuia) {
                 GuiaView()
-            }
-            .onChange(of: conoceFecha) {
-                perfil.proximoIngreso = conoceFecha ? Calendar.current.startOfDay(for: .now) : nil
             }
             .onChange(of: textoMonto) {
                 if textoMonto.isEmpty {

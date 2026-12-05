@@ -17,6 +17,7 @@ enum Notificaciones {
         let detalle: String
     }
 
+    private static let esVistaPrevia = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
     private nonisolated static var centro: UNUserNotificationCenter { .current() }
 
     static func estanActivas() async -> Bool {
@@ -24,7 +25,8 @@ enum Notificaciones {
     }
 
     static func pedirPermiso() async -> Bool {
-        await autorizacion(pedirSiFalta: true)
+        guard !esVistaPrevia else { return false }
+        return await autorizacion(pedirSiFalta: true)
     }
 
     static func programar(para suscripciones: [Suscripcion]) async {
@@ -32,7 +34,7 @@ enum Notificaciones {
     }
 
     private static func renovarAvisos(para suscripciones: [Suscripcion]) async {
-        guard !Task.isCancelled else { return }
+        guard !esVistaPrevia, !Task.isCancelled else { return }
         centro.removeAllPendingNotificationRequests()
         guard suscripciones.contains(where: { !$0.isDeleted && $0.estado == .activa }),
               await pedirPermiso(), !Task.isCancelled else { return }

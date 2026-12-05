@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct DesgloseView: View {
     let resumen: ResumenFinanciero

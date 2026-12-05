@@ -11,6 +11,7 @@ import SwiftData
 @main
 struct ControlateApp: App {
     private let contenedor: ModelContainer
+    @State private var navegacion = Navegacion()
 
     init() {
         do {
@@ -25,6 +26,7 @@ struct ControlateApp: App {
     var body: some Scene {
         WindowGroup {
             RaizView()
+                .environment(navegacion)
         }
         .modelContainer(contenedor)
     }

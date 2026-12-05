@@ -9,38 +9,58 @@ import SwiftUI
 import SwiftData
 
 struct FuturoView: View {
-    @Query(sort: \Suscripcion.proximoCobro)
-    private var suscripciones: [Suscripcion]
+    @Query private var cuentas: [Cuenta]
+    @Query private var suscripciones: [Suscripcion]
+    @Query private var movimientos: [Movimiento]
+    @Query private var metas: [Meta]
+    @Query private var perfiles: [Perfil]
 
-    private var activas: [Suscripcion] {
-        suscripciones.filter { $0.estado == .activa }
+    private var resumen: ResumenFinanciero {
+        ResumenFinanciero(
+            cuentas: cuentas,
+            suscripciones: suscripciones,
+            movimientos: movimientos,
+            metas: metas,
+            perfil: perfiles.first
+        )
     }
 
     var body: some View {
+        let resumen = self.resumen
+
         NavigationStack {
-            Group {
-                if activas.isEmpty {
-                    ContentUnavailableView(
-                        "Nada por venir",
-                        systemImage: "chart.line.uptrend.xyaxis",
-                        description: Text("Aquí verás los cobros que se acercan, para que ninguno te tome por sorpresa.")
-                    )
-                } else {
-                    List {
-                        Section("Próximos cobros") {
-                            ForEach(activas) { suscripcion in
-                                FilaConMonto(
-                                    titulo: suscripcion.nombre,
-                                    detalle: suscripcion.proximoCobro.formatted(
-                                        .dateTime.day().month(.wide).locale(Locale(identifier: "es_MX"))
-                                    ),
-                                    monto: suscripcion.monto.enMoneda(suscripcion.moneda)
-                                )
-                            }
-                            .filaDeLista()
-                        }
-                    }
+            List {
+                Section {
+                    SimuladorCompraView(resumen: resumen)
+                } header: {
+                    Text("¿Puedo comprarlo?")
+                } footer: {
+                    Text("A meses sin intereses solo cuenta la primera mensualidad.")
                 }
+                .filaDeLista()
+
+                Section {
+                    if resumen.cobrosPendientes.isEmpty {
+                        Text("No tienes cobros en estos días.")
+                            .foregroundStyle(Tema.Paleta.tintaSuave)
+                    }
+                    ForEach(resumen.cobrosPendientes) { cobro in
+                        FilaConMonto(
+                            titulo: cobro.nombre,
+                            detalle: cobro.fecha.diaYMes,
+                            monto: cobro.monto.enMoneda()
+                        )
+                    }
+                    FilaConMonto(
+                        titulo: "Saldo estimado",
+                        detalle: "Al \(resumen.fechaLimite.diaYMes), en efectivo y débito",
+                        monto: resumen.disponible.enMonedaConSigno,
+                        enPeligro: resumen.disponible < 0
+                    )
+                } header: {
+                    Text("Antes de tu próximo ingreso")
+                }
+                .filaDeLista()
             }
             .fondoDePantalla()
             .navigationTitle("Futuro")
@@ -51,10 +71,15 @@ struct FuturoView: View {
 
 #Preview("Vacío") {
     FuturoView()
-        .modelContainer(for: [Suscripcion.self, Cuenta.self, Movimiento.self, Categoria.self], inMemory: true)
+        .modelContainer(for: [Suscripcion.self, Cuenta.self, Movimiento.self, Categoria.self, Meta.self, Perfil.self], inMemory: true)
 }
 
 #Preview("Con datos") {
+    FuturoView()
+        .modelContainer(DatosDeEjemplo.contenedor)
+}
+
+#Preview("Horizontal", traits: .landscapeLeft) {
     FuturoView()
         .modelContainer(DatosDeEjemplo.contenedor)
 }

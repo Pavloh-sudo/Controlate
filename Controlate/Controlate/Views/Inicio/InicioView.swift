@@ -10,27 +10,47 @@ import SwiftData
 
 struct InicioView: View {
     @Environment(\.modelContext) private var contexto
+    @Environment(Navegacion.self) private var navegacion
 
     @Query(filter: #Predicate<Cuenta> { $0.archivada == false }, sort: \Cuenta.nombre)
     private var cuentas: [Cuenta]
+    @Query private var suscripciones: [Suscripcion]
+    @Query private var movimientos: [Movimiento]
+    @Query private var metas: [Meta]
+    @Query private var perfiles: [Perfil]
 
     @State private var agregando = false
     @State private var editando: Cuenta?
     @State private var porBorrar: Cuenta?
     @State private var confirmandoBorrado = false
+    @State private var viendoDesglose = false
+    @State private var viendoAjustes = false
+
+    // todo el cálculo vive en ResumenFinanciero; la vista solo lo muestra
+    private var resumen: ResumenFinanciero {
+        ResumenFinanciero(
+            cuentas: cuentas,
+            suscripciones: suscripciones,
+            movimientos: movimientos,
+            metas: metas,
+            perfil: perfiles.first
+        )
+    }
 
     private var total: Decimal {
         cuentas.reduce(Decimal.zero) { $0 + $1.saldoActual }
     }
 
     var body: some View {
+        let resumen = self.resumen
+
         NavigationStack {
             Group {
                 if cuentas.isEmpty {
                     ContentUnavailableView {
                         Label("Aún no tienes cuentas", systemImage: "banknote")
                     } description: {
-                        Text("Aquí verás cuánto tienes. Empieza con tu efectivo o tu tarjeta.")
+                        Text("Aquí verás cuánto puedes gastar hoy. Empieza con tu efectivo o tu tarjeta.")
                     } actions: {
                         Button("Agregar cuenta") { agregando = true }
                             .buttonStyle(.principal)
@@ -38,8 +58,26 @@ struct InicioView: View {
                 } else {
                     List {
                         Section {
-                            FilaConMonto(titulo: "Total", monto: textoSaldo(total), enPeligro: total < 0)
-                                .filaDeLista()
+                            EncabezadoDisponible(
+                                disponiblePorDia: resumen.disponiblePorDia,
+                                estado: resumen.estado,
+                                fechaLimite: resumen.fechaLimite
+                            )
+                            Button("Cómo se calcula", systemImage: "list.number") {
+                                viendoDesglose = true
+                            }
+                        }
+                        .filaDeLista()
+
+                        if !resumen.avisos.isEmpty {
+                            Section("Avisos") {
+                                ForEach(resumen.avisos) { aviso in
+                                    FilaAviso(aviso: aviso) {
+                                        navegacion.pestana = aviso.destino
+                                    }
+                                }
+                            }
+                            .filaDeLista()
                         }
 
                         Section {
@@ -50,7 +88,7 @@ struct InicioView: View {
                                     FilaConMonto(
                                         titulo: cuenta.nombre,
                                         detalle: cuenta.tipo.nombre,
-                                        monto: textoSaldo(cuenta.saldoActual),
+                                        monto: cuenta.saldoActual.enMonedaConSigno,
                                         enPeligro: cuenta.saldoActual < 0
                                     )
                                 }
@@ -59,12 +97,13 @@ struct InicioView: View {
                                         .tint(.red)
                                 }
                             }
-                            .filaDeLista()
+                            FilaConMonto(titulo: "Total", monto: total.enMonedaConSigno, enPeligro: total < 0)
                         } header: {
                             Text("Cuentas")
                         } footer: {
                             Text("Saldo inicial más tus ingresos, menos tus gastos y con tus transferencias.")
                         }
+                        .filaDeLista()
                     }
                 }
             }
@@ -72,6 +111,9 @@ struct InicioView: View {
             .navigationTitle("Inicio")
             .subtitulo("¿Cómo voy?")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Ajustes", systemImage: "gearshape") { viendoAjustes = true }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Agregar cuenta", systemImage: "plus") { agregando = true }
                 }
@@ -81,6 +123,14 @@ struct InicioView: View {
             }
             .sheet(item: $editando) { cuenta in
                 FormularioCuentaView(cuenta: cuenta)
+            }
+            .sheet(isPresented: $viendoDesglose) {
+                DesgloseView(resumen: resumen)
+            }
+            .sheet(isPresented: $viendoAjustes) {
+                if let perfil = perfiles.first {
+                    AjustesView(perfil: perfil)
+                }
             }
             .confirmationDialog(
                 "¿Qué hacemos con esta cuenta?",
@@ -99,11 +149,6 @@ struct InicioView: View {
                 Text("\(cuenta.nombre) tiene \(textoMovimientos(de: cuenta)). Si la archivas, deja de aparecer y conservas su historial.")
             }
         }
-    }
-
-    // el negativo lleva el signo menos tipográfico, no el guion
-    private func textoSaldo(_ saldo: Decimal) -> String {
-        saldo < 0 ? "−" + (-saldo).enMoneda() : saldo.enMoneda()
     }
 
     private func cantidadDeMovimientos(de cuenta: Cuenta) -> Int {
@@ -127,10 +172,18 @@ struct InicioView: View {
 
 #Preview("Vacío") {
     InicioView()
-        .modelContainer(for: [Cuenta.self, Movimiento.self, Categoria.self, Suscripcion.self], inMemory: true)
+        .modelContainer(for: [Cuenta.self, Movimiento.self, Categoria.self, Suscripcion.self, Meta.self, Perfil.self], inMemory: true)
+        .environment(Navegacion())
 }
 
 #Preview("Con datos") {
     InicioView()
         .modelContainer(DatosDeEjemplo.contenedor)
+        .environment(Navegacion())
+}
+
+#Preview("Horizontal", traits: .landscapeLeft) {
+    InicioView()
+        .modelContainer(DatosDeEjemplo.contenedor)
+        .environment(Navegacion())
 }
